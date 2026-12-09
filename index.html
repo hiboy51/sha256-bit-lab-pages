@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="一个以真实计算驱动的 SHA-256 互动科普实验室。"><meta name="theme-color" content="#080e13"><title>SHA-256 指纹实验室</title><link rel="stylesheet" href="style.css?v=13"><link rel="stylesheet" href="geek.css?v=2"><script type="module" src="lab.mjs?v=13"></script><script type="module" src="design.mjs"></script><script type="module" src="ambient.mjs"></script></head>
+<body><header class="site"><div class="wrap top"><a class="brand" href="#top"><i>▦</i> 指纹实验室</a><nav aria-label="章节"><a href="#top">翻转一位</a><a href="#engine">算法剖面</a><a href="#design">设计原理</a><a href="#collision">碰撞实验</a><a href="#verify">验文件</a></nav><button id="quiet" class="quiet" aria-pressed="false">关闭动效</button></div></header>
+<main id="top"><section class="hero wrap"><div class="eyebrow">交互科普  /  SHA-256</div><h1>一枚不保证唯一的指纹，<br class="wide">为什么值得信任？</h1><p class="lead">SHA-256 把数据算成固定 256 位的结果，叫作「摘要」，可以把它看成数据的指纹。先翻转一位，再看摘要怎么变；最后试试只比较摘要开头时，两条不同消息有多容易撞上。</p>
+<div class="console flip"><div class="bar"><span>实验台 / 翻转一位</span><small>只在浏览器中计算</small></div><div class="flipbody"><div class="inputside"><label for="input">原始输入 <small>UTF-8</small></label><textarea id="input" rows="2" maxlength="256" spellcheck="false">abc</textarea><p id="inpBytes" class="muted"></p><span id="beforeBitsLabel" class="tag">翻转前 · 点选一位</span><div id="inpBits" class="bitsel" role="group" aria-labelledby="beforeBitsLabel"></div><div id="afterByte" class="after-byte" role="status" aria-live="polite" aria-atomic="true"></div><div class="actions"><button id="flip" class="primary">翻转选中的位</button><button id="reset">重置</button></div></div><div class="digestside"><div class="diffpane"><div class="diff-head"><span class="tag">摘要差异</span><strong id="diffnum" aria-live="polite"></strong><small id="diffHint">翻转一位，看看有多少格变色。</small></div><div id="diffgrid" class="bitgrid" aria-hidden="true"></div></div><details class="hash-details"><summary>查看完整的两份摘要</summary><div class="hash-row"><span class="tag">原摘要</span><button data-copy="original">复制</button></div><code id="original" class="digest"></code><div class="hash-row"><span class="tag" id="variantLabel">翻位后的摘要</span><button data-copy="variant">复制</button></div><code id="variant" class="digest"></code><small id="copyStatus" role="status"></small></details></div></div></div></div>
+<p class="margin-note"><b>先记住一件事：</b>同样的字节总会得到同样的摘要。改动很小，结果也往往变很多，这叫雪崩效应。它不是安全性证明。哈希也不是加密，没有密钥或解密步骤。</p></section>
+<section id="engine" class="wrap chapter"><div class="eyebrow">计算路径  /  从原文到摘要</div><h2>拆开引擎，看每一步。</h2><p class="lead">每次读入 64 字节，更新一份 256 位的中间结果。每 4 个字节可以读成一个 32 位数，下面把它叫作一个「字」。输入块有 16 个字；中间状态有 8 个字，两者不是同一份数据。</p>
+<div class="console"><div class="bar controls"><label for="preset">示例</label><select id="preset"><option value="abc">abc</option><option value="55">55 个 a</option><option value="56">56 个 a</option><option value="custom">首屏输入</option></select><label for="block">块</label><select id="block"></select><div class="compare" id="compare-wrap" hidden><label><input id="compare" type="checkbox"> 对比原文和翻转 1 位后的计算</label><small id="compare-bit"></small></div><small id="length"></small></div><div class="stage-tabs" aria-label="计算阶段"><button data-stage="0">填充与分块</button><button data-stage="1">消息字扩展</button><button data-stage="2">64 轮混合</button><button data-stage="3">状态接力</button></div><div id="stage" class="stage"><div id="stage-brief"></div><div class="workbench"><div id="stage-math" class="bench-math" tabindex="-1" aria-label="当前公式和代入计算"></div><div class="transport"><button class="primary" id="play">播放</button><button id="prev">上一步</button><button id="next">下一步</button><input id="seek" type="range" min="0" max="4" value="0" aria-label="当前阶段进度"><span id="counter"></span><label class="speed">播放速度 <select id="speed"><option value="2400">慢速</option><option value="380">快速</option></select></label></div><div id="stage-sim" class="simulation" aria-label="当前步骤演算"></div></div></div><div id="stage-notes" class="stage-notes"></div></div>
+</section>
+<section id="design" class="wrap chapter design-chapter" aria-labelledby="design-title">
+ <div class="eyebrow">设计原理 / 从能算到难找规律</div>
+ <h2 id="design-title">为什么要这么设计？</h2>
+ <p class="lead">算出一个短数字并不难。难的是：无论文件有多长都能边读边算，而且别人不能轻易利用算法的规律，造出两份摘要一样的文件。SHA-256 把这两个问题分开解决。</p>
+ <div class="design-body">
+  <article class="design-part">
+   <h3>文件再长，也只带着一份「当前结果」往下算</h3>
+   <p><strong>填充与分块</strong>让同一套规则能处理每个 64 字节的块。不只补零，还写下原来的位数：如果只补零，<code>61</code> 和 <code>61 00</code> 就可能补成同一串字节，还没开始混合就分不清谁是谁。</p>
+   <p><strong>状态接力</strong>让每块接着上一块的结果算。比如先读 A 再读 B，B 接手的是「已经读过 A」的状态；反过来则不是。文件长一倍，重复更多次即可，没必要把全文同时留在内存里。</p>
+   <div class="design-chain" aria-label="当前块更新状态，更新后的状态交给下一块"><span>上一块留下的状态</span><b aria-hidden="true">＋</b><span>当前 64 字节</span><b aria-hidden="true">→</b><strong>更新后的状态</strong></div>
+   <p class="design-caption">这里的「＋」表示共同参与计算，不是直接相加。最后一个块处理完，留下的 256 位就是摘要。</p>
+  </article>
+  <article class="design-part">
+   <h3>让一处改动沿不同路径传开</h3>
+   <p><strong>消息字扩展</strong>把块里的 16 个字变成 64 轮的输入。后 48 个字从前面的字算出来，不会凭空多出信息，却能让原文的改动在后续多轮再次进入计算，而不是每个字只出现一次。</p>
+   <p><strong>轮内混合</strong>用右旋搬动位的位置，用按位选择和投票把多个工作值联系起来，再用加法的进位让低位影响高位。每轮还用不同的公开常数，避免每轮都套用完全相同的数据条件。它们都容易计算，但组合起来，差异不容易一直留在同一个位置，也更难追踪。</p>
+   <div class="design-example">
+    <strong>为什么不只用异或？看最右一位从 0 变成 1。</strong>
+    <dl>
+     <div><dt>逐位异或，不进位</dt><dd><code>0111 ⊕ 0000 = 0111</code><code>0111 ⊕ 0001 = 0110</code></dd><dd class="design-caption">结果只变 1 位</dd></div>
+     <div><dt>普通加法，有进位</dt><dd><code>0111 + 0000 = 0111</code><code>0111 + 0001 = 1000</code></dd><dd class="design-caption">进位一路传过去，结果变了 4 位</dd></div>
+    </dl>
+   </div>
+  </article>
+  <section class="design-lab" aria-labelledby="design-lab-title">
+   <h3 id="design-lab-title">拖动轮次，看 1 位差异传开</h3>
+   <p>比较 <code>abc</code> 和 <code>abb</code>。原文只差 1 位。这里逐轮对比的是内部 8 个工作值，不是最终摘要。</p>
+   <div class="design-controls" aria-label="常用观察点">
+    <button type="button" data-design-round="0" aria-pressed="false">混合前</button>
+    <button type="button" data-design-round="1" aria-pressed="true">第 1 轮后</button>
+    <button type="button" data-design-round="8" aria-pressed="false">第 8 轮后</button>
+    <button type="button" data-design-round="64" aria-pressed="false">第 64 轮后</button>
+   </div>
+   <label class="design-slider" for="design-round"><span>已完成轮数</span><input type="range" id="design-round" min="0" max="64" value="1" aria-valuetext="第 1 轮后"></label>
+   <output id="design-count" for="design-round" aria-live="polite"></output>
+   <div id="design-grid" class="design-grid" aria-hidden="true"></div>
+   <p class="design-caption">每行是一个工作值；每格是 1 位，橙色表示两份结果在这一位不同。差异不一定逐轮增加；这次演示只说明改动会扩散，不证明算法安全。</p>
+  </section>
+  <article class="design-part design-evidence">
+   <h3>为什么是 64 轮？哪些事能证明？</h3>
+   <p><strong>外层结构有数学依据。</strong>这种逐块接力叫 Merkle–Damgård 构造。对采用合适填充的这种结构，可以证明：如果你找到两条不同消息却得出同一摘要，就能从它们的计算过程中找到一次单块压缩的碰撞。<strong>这个结论有前提</strong>：它把安全问题落到了单块压缩上，并没有证明 SHA-256 的单块压缩本身很难被攻破。</p>
+   <p><strong>内层的 64 轮没有这样的证明。</strong>标准规定每块做 64 轮，但没有一条定理说「做到第 64 轮就安全」，也不能从摘要的 256 位推导出轮数。研究者会先分析削减轮数的版本，尝试让两条消息的不同之处经过运算后恰好抵消。多做一些轮，为已知方法没能覆盖的范围留出余量；这叫<strong>安全余量</strong>，不是安全保证。</p>
+   <details class="design-sources"><summary>查看标准和研究依据</summary><ul>
+    <li><a href="https://csrc.nist.gov/pubs/fips/180-4/upd1/final">NIST FIPS 180-4，§5.1.1 与 §6.2</a>：填充、消息字扩展与 64 轮计算的标准定义。</li>
+    <li><a href="https://doi.org/10.1007/0-387-34805-0_39">Damgård，《A Design Principle for Hash Functions》</a>：逐块结构的条件性安全证明。</li>
+    <li><a href="https://eprint.iacr.org/2024/349">《New Records in Collision Attacks on SHA-2》</a>：削减轮数的分析实例；研究结果不等于为完整 64 轮找到碰撞。</li>
+   </ul></details>
+  </article>
+ </div>
+ <p class="margin-note">下一章把摘要故意缩短，亲手看看：<a href="#collision">为什么「一定存在碰撞」不等于「容易找到碰撞」</a>。</p>
+</section>
+
+<section id="collision" class="wrap chapter"><div class="eyebrow">概率实验  /  从 8 位到 256 位</div><h2>碰撞一定存在。找到它是另一回事。</h2><p class="lead">可能的输入比摘要的取值多，所以必然有两条不同的消息得到同一个摘要，这叫「碰撞」。知道它存在，不等于容易找出来。先只比较摘要开头，看看什么时候会相同。</p><div class="console"><div class="bar controls"><span class="lab-kind">截短摘要实验</span><label for="width">保留前</label><select id="width"><option value="8">8 位 · 实跑</option><option value="16">16 位 · 实跑</option><option value="32">32 位 · 模型</option><option value="128">128 位 · 模型</option><option value="256">256 位 · 模型</option></select><small>截短实验不是完整 SHA-256 碰撞</small></div><div class="collisionbody"><div><div id="buckets" class="buckets" aria-hidden="true"></div><p id="bucketlegend" class="muted"></p><div class="actions" id="findactions"><button class="primary" id="inc">生成下一条</button><button id="auto">连续生成</button><button id="clear">重来</button></div></div><div class="well" id="result" aria-live="polite"></div></div></div>
+<div class="prob"><div class="prob-header"><h3>三种搜索目标</h3><p class="muted">以下是理论估算，和上面的实际抽样分开看。</p></div><div class="mode-tabs" aria-label="搜索目标"><button data-mode="0">任找一对同摘要消息</button><button data-mode="1">给定文件，找另一份同摘要文件</button><button data-mode="2">给定摘要，找匹配消息</button></div><div id="mode" aria-live="polite"></div></div></section>
+<section id="verify" class="wrap chapter"><div class="eyebrow">应用场景  /  完整性不等于来源认证</div><h2>试着验一个游戏安装包。</h2><p class="lead">这里用模拟数据，不会下载或上传安装包。比较手上文件算出的摘要和发布者公布的摘要，看看哪种改动会被发现。</p><div class="console"><div class="bar"><span>文件与参考摘要</span><small>模拟场景</small></div><div class="verifybody"><div class="actions"><button data-verify="0">原版文件</button><button data-verify="1">只替换文件</button><button data-verify="2">文件和摘要都替换</button></div><div id="verdict" aria-live="polite"></div></div></div><p class="margin-note"><b>结论：</b>摘要短、便于计算和比对，完整 SHA-256 的碰撞风险在实际规模下极低。但必须从可信渠道拿到参考摘要，或使用能验证发布者的数字签名。</p><details class="optional-note"><summary>为什么不能直接用 SHA-256 存密码？</summary><p>直接做一遍 SHA-256 太快了，别人可以把常见密码逐个算一遍。存密码通常用带随机盐、刻意放慢猜测的专用方案，例如 Argon2id。</p></details></section>
+</main><footer><div class="wrap top"><span>SHA-256 指纹实验室</span><a href="https://csrc.nist.gov/projects/hash-functions">NIST：哈希安全强度</a><a href="#top">回到实验台</a></div></footer><noscript>互动实验需要 JavaScript。打开后，所有输入和计算都留在你的浏览器中。</noscript></body></html>

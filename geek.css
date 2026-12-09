@@ -1,0 +1,126 @@
+/* Signal lab: dark instrument surfaces, mint for controls, amber for differences. */
+:root{
+ color-scheme:dark;
+ --canvas:#080e13;--paper:#0d171e;--soft:#101e27;--inset:#091219;
+ --ink:#e7f2f1;--muted:#a5bdc3;--blue:#75efcf;--navy:#0d2426;
+ --line:#2b434e;--pale:#10312f;--orange:#ffba77;--peach:#33221a;
+ --strong-line:#49756e;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+ background:var(--canvas);
+}
+body{
+ background:
+  radial-gradient(ellipse 650px 490px at 83% 0%,#10353b 0%,transparent 74%),
+  linear-gradient(to bottom,#080e1300 0,#080e13ff 760px),
+  repeating-linear-gradient(0deg,#477a801c 0 1px,transparent 1px 36px),
+  repeating-linear-gradient(90deg,#477a801c 0 1px,transparent 1px 36px),
+  var(--canvas)
+}
+.site{background:#0a131bea;border-color:#29434b}
+.site .top{min-height:62px}
+.brand{letter-spacing:.03em}
+.brand i{background:#102f2e;color:var(--blue);border:1px solid #396b60;border-radius:4px}
+.top nav a{color:#b9d1d4;padding:.38rem .25rem;border-bottom:1px solid transparent}
+.top nav a:hover,.top nav a:focus-visible{color:var(--blue);border-bottom-color:var(--blue)}
+.hero{position:relative;isolation:isolate;padding-top:clamp(2.8rem,7vw,6rem)}
+.hero::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:2rem;right:0;width:36%;height:290px;background:url("signal-grid.svg") center right / contain no-repeat}
+.hero h1{font-size:clamp(2.25rem,5.6vw,4.54rem);letter-spacing:-.045em;line-height:1.13;text-wrap:balance}
+.hero h1,.hero .lead{max-width:min(68%,48rem)}
+.hero .lead{line-height:1.68}
+.eyebrow{display:flex;gap:.6rem;align-items:center;font-family:var(--mono);font-size:.84rem;letter-spacing:.09em;color:var(--blue)}
+.eyebrow::before{content:"";height:1px;width:1.3rem;background:currentColor}
+.chapter h2{letter-spacing:-.03em;text-wrap:balance}
+.chapter:not(.hero){position:relative}
+.chapter:not(.hero)::before{content:"";position:absolute;top:-1.25rem;left:0;right:0;height:1px;background:linear-gradient(90deg,#4d8a7b,#2b434e 18%,transparent 87%);pointer-events:none}
+code,.mono,.tag,.transport #counter,.diff-head strong,#design-count{font-variant-numeric:tabular-nums}
+code{font-family:var(--mono)}
+.site button,.console button,.design-body button,.prob button{border-radius:5px}
+button,select,.bar select,.speed select,.round-sequence span,.bit-preview span{background:var(--soft);color:var(--ink);border-color:var(--line)}
+button:hover,#engine .stage-tabs button:hover:not([aria-pressed=true]){background:#162931;border-color:#4e8478;color:var(--blue)}
+button[aria-pressed=true],.stage-tabs button[aria-pressed=true],.mode-tabs button[aria-pressed=true]{border-color:var(--strong-line);background:var(--pale);color:var(--blue)}
+button.primary{background:#89f3d7;border-color:#89f3d7;color:#072219;font-weight:750}
+button.primary:hover{background:#b1ffe9;color:#072219}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #ffd096;outline-offset:3px}
+textarea,.digest{background:var(--inset);border-color:var(--line)}
+textarea{caret-color:var(--blue)}
+.console,.prob,.design-body{border-radius:10px;box-shadow:0 18px 40px #0005}
+.bar,#engine .bar{background:linear-gradient(90deg,#10252a,#11202a 72%);color:var(--ink)}
+.bar small,#engine .bar small{color:#a9c6c9}
+#engine .stage-tabs{background:var(--inset)}
+#engine .stage-tabs button[aria-pressed=true]{border-color:var(--strong-line)}
+.bitgrid i,.buckets i,.design-grid i{background:#1b333e;border-color:#30505c}
+.bitgrid .changed,.buckets .hit,.design-grid i.changed{background:#f2a25c;border-color:#ffbc7c}
+.bitgrid .changed,.buckets .hit{box-shadow:0 0 6px #ec93462f}
+.buckets .used{background:#5592d0;border-color:#81b9e9}
+.buckets .hit{background:#f2a25c;border-color:#ffbc7c}
+.bytegrid .message{background:#254968;color:#d0ecff;border-color:#436b87}
+.bytegrid .size{background:#182e42;color:#a8d9f9}
+.bytegrid .hidden{background:var(--inset);border-color:#233945;color:transparent}
+.wordgrid .source,.workbench .wordgrid-full .source,.registers .accent,.path.active{background:var(--peach);color:var(--orange);border-color:#805736}
+.word-legend i{background:#14423b;border-color:#639e8e}
+.word-legend i.legend-source,.source-mark{background:var(--orange);border-color:var(--orange)}
+.workbench .wordgrid-full .raw-word:not(.source):not([aria-pressed=true]){background:#10212b}
+#engine .stage{padding-top:1rem}
+.active-equation,.formula-main{background:#10302d;border-color:#4a9b87}
+.active-equation code,.rule-list code{color:#d5fff0}
+.rule-list code,.step-guide>code{background:var(--inset)}
+.rule-list .is-current{background:var(--pale);box-shadow:inset 3px 0 var(--blue)}
+.live-arithmetic code{color:var(--ink)}
+.current-output{background:#14262d;border-color:#6eae9e}
+.operands>div{border-color:#915c37}
+.round-overview li[aria-current=step]{background:var(--pale)}
+.stage-notes,.stage-note .round-route,.stage-note .seed-panel,.inline-notes .stage-note[open]{background:#0b151d;border-color:var(--line)}
+.stage-note{border-color:var(--line)}
+.stage-note .route-state,.stage-note .route-word,.stage-note .round-route button.primary,.seed-steps li,.round-route,.workbench .simulation .well,.workbench .path{background:var(--soft);border-color:var(--line)}
+.route-value code,.route-sample code,.seed-steps strong,.step-guide>code{color:var(--blue)}
+.seed-choices button[aria-pressed=true],.seed-steps li:last-child{background:var(--pale);border-color:var(--strong-line);color:var(--blue)}
+.workbench .path.active{background:var(--peach);border-color:#805736}
+.design-lab{background:#102229;border-color:#365b62}
+.design-grid i{transition:background-color .18s ease,border-color .18s ease}
+.prob{background:var(--paper)}
+.meter{background:#263e49}
+.meter>i{background:var(--orange)}
+.verify-outcome{border-left-color:#75dcb9}
+.verify-outcome.failed,.verify-outcome.untrusted{border-left-color:var(--orange)}
+input[type=range],input[type=checkbox]{accent-color:var(--blue)}
+::selection{background:#92f6dd;color:#09201a}
+@media(max-width:850px){
+ .hero::before{width:42%;height:195px;opacity:.62}
+ .hero h1,.hero .lead{max-width:74%}
+}
+@media(max-width:660px){
+ .hero::before{width:min(48%,185px);height:130px;right:0;top:1.2rem;opacity:.26}
+ .hero h1,.hero .lead{max-width:100%;text-wrap:initial}
+ .hero .lead{font-size:1rem}
+ .site .top{min-height:0}
+ .top nav a{padding:.22rem 0}
+ .chapter:not(.hero)::before{top:-.92rem}
+ .eyebrow{letter-spacing:.065em}
+}
+@media(max-width:370px){.top nav a{font-size:.77rem}}
+
+/* Effects are decorative, driven by input, and stop at rest. */
+.hero::after{
+ content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+ background:radial-gradient(ellipse 270px 210px at var(--signal-x,75%) var(--signal-y,25%),#56d7bd26,transparent 100%);
+ opacity:0;transition:opacity .28s ease
+}
+.hero.ambient-tracking::after{opacity:1}
+.ambient-signal{
+ position:absolute;z-index:-1;pointer-events:none;top:2rem;right:0;width:36%;height:290px;overflow:hidden;
+}
+.ambient-signal .ambient-trace,.ambient-signal .ambient-frame{fill:none;opacity:0;stroke:#ffc084;stroke-width:1.5}
+.ambient-signal .ambient-trace{stroke-dasharray:8 12}
+.ambient-pixels rect{fill:#ffd19a;opacity:0}
+.ambient-pulse .ambient-trace{animation:signal-trace 1.35s ease-out both}
+.ambient-pulse .ambient-frame{animation:signal-frame 1.45s ease-out both}
+.ambient-pulse .ambient-pixels rect{animation:signal-cell 1.22s var(--signal-delay,0ms) ease-out both}
+.ambient-energized{animation:signal-bench 1.38s ease-out both}
+@keyframes signal-trace{0%{opacity:0;stroke-dashoffset:-54}24%{opacity:.85}100%{opacity:0;stroke-dashoffset:38}}
+@keyframes signal-frame{0%{opacity:0}30%{opacity:.8}100%{opacity:0}}
+@keyframes signal-cell{0%{opacity:0}25%{opacity:.94}65%{opacity:.6}100%{opacity:0}}
+@keyframes signal-bench{0%,100%{border-color:var(--line);box-shadow:0 18px 40px #0005}30%{border-color:#ad7446;box-shadow:0 18px 40px #0005,0 0 18px #e89a522e}}
+.still .hero::after,.still .ambient-signal{display:none}
+@media(prefers-reduced-motion:reduce){.hero::after,.ambient-signal{display:none}}
+@media(max-width:850px){.ambient-signal{width:42%;height:195px}}
+@media(max-width:660px){.ambient-signal{width:min(48%,185px);height:130px;top:1.2rem;opacity:.58}}
+@media(hover:none),(pointer:coarse){.hero::after{display:none}}
